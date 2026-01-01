@@ -17,7 +17,7 @@ export class VolumeAutoRemountJob extends Job {
 			if (volume.autoRemount) {
 				try {
 					await volumeService.mountVolume(volume.name);
-				} catch (err) {
+				} catch (err: unknown) {
 					logger.error(`Failed to auto-remount volume ${volume.name}:`, err);
 				}
 			}

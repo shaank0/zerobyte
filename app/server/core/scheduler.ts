@@ -21,7 +21,7 @@ class SchedulerClass {
 				const task = cron.schedule(cronExpression, async () => {
 					try {
 						await job.run();
-					} catch (error) {
+					} catch (error: unknown) {
 						logger.error(`Job ${JobClass.name} failed:`, error);
 					}
 				});

@@ -17,7 +17,7 @@ export class BackupExecutionJob extends Job {
 		logger.info(`Found ${scheduleIds.length} backup schedule(s) to execute`);
 
 		for (const scheduleId of scheduleIds) {
-			backupsService.executeBackup(scheduleId).catch((error) => {
+			backupsService.executeBackup(scheduleId).catch((error: unknown) => {
 				logger.error(`Failed to execute backup for schedule ${scheduleId}: ${toMessage(error)}`);
 			});
 		}

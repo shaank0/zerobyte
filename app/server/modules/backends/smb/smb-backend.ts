@@ -69,7 +69,7 @@ const mount = async (config: BackendConfig, path: string) => {
 
 	try {
 		return await withTimeout(run(), OPERATION_TIMEOUT, "SMB mount");
-	} catch (error) {
+	} catch (error: unknown) {
 		logger.error("Error mounting SMB volume", { error: toMessage(error) });
 		return { status: BACKEND_STATUS.error, error: toMessage(error) };
 	}
@@ -98,7 +98,7 @@ const unmount = async (path: string) => {
 
 	try {
 		return await withTimeout(run(), OPERATION_TIMEOUT, "SMB unmount");
-	} catch (error) {
+	} catch (error: unknown) {
 		logger.error("Error unmounting SMB volume", { path, error: toMessage(error) });
 		return { status: BACKEND_STATUS.error, error: toMessage(error) };
 	}
@@ -128,7 +128,7 @@ const checkHealth = async (path: string) => {
 
 	try {
 		return await withTimeout(run(), OPERATION_TIMEOUT, "SMB health check");
-	} catch (error) {
+	} catch (error: unknown) {
 		const message = toMessage(error);
 		if (message !== "Volume is not mounted") {
 			logger.error("SMB volume health check failed:", message);

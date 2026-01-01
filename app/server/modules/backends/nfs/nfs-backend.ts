@@ -53,7 +53,7 @@ const mount = async (config: BackendConfig, path: string) => {
 
 	try {
 		return await withTimeout(run(), OPERATION_TIMEOUT, "NFS mount");
-	} catch (err) {
+	} catch (err: unknown) {
 		logger.error("Error mounting NFS volume", { error: toMessage(err) });
 		return { status: BACKEND_STATUS.error, error: toMessage(err) };
 	}
@@ -82,7 +82,7 @@ const unmount = async (path: string) => {
 
 	try {
 		return await withTimeout(run(), OPERATION_TIMEOUT, "NFS unmount");
-	} catch (err) {
+	} catch (err: unknown) {
 		logger.error("Error unmounting NFS volume", { path, error: toMessage(err) });
 		return { status: BACKEND_STATUS.error, error: toMessage(err) };
 	}
@@ -92,7 +92,7 @@ const checkHealth = async (path: string) => {
 	const run = async () => {
 		try {
 			await fs.access(path);
-		} catch {
+		} catch (_: unknown) {
 			throw new Error("Volume is not mounted");
 		}
 
@@ -112,7 +112,7 @@ const checkHealth = async (path: string) => {
 
 	try {
 		return await withTimeout(run(), OPERATION_TIMEOUT, "NFS health check");
-	} catch (error) {
+	} catch (error: unknown) {
 		const message = toMessage(error);
 		if (message !== "Volume is not mounted") {
 			logger.error("NFS volume health check failed:", message);

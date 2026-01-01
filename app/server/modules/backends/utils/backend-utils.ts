@@ -41,12 +41,12 @@ export const createTestFile = async (path: string): Promise<void> => {
 
 	const files = await fs.readdir(path);
 	await Promise.all(
-		files.map(async (file) => {
+		files.map(async (file: string) => {
 			if (file.startsWith(".healthcheck-")) {
 				const filePath = npath.join(path, file);
 				try {
 					await fs.unlink(filePath);
-				} catch (err) {
+				} catch (err: unknown) {
 					logger.warn(`Failed to stat or unlink file ${filePath}: ${toMessage(err)}`);
 				}
 			}

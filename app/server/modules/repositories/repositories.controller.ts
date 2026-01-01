@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { validator } from "hono-openapi";
 import {
 	createRepositoryBody,
@@ -33,22 +33,22 @@ import { repositoriesService } from "./repositories.service";
 import { getRcloneRemoteInfo, listRcloneRemotes } from "../../utils/rclone";
 
 export const repositoriesController = new Hono()
-	.get("/", listRepositoriesDto, async (c) => {
+	.get("/", listRepositoriesDto, async (c: Context) => {
 		const repositories = await repositoriesService.listRepositories();
 
 		return c.json<ListRepositoriesDto>(repositories, 200);
 	})
-	.post("/", createRepositoryDto, validator("json", createRepositoryBody), async (c) => {
+	.post("/", createRepositoryDto, validator("json", createRepositoryBody), async (c: Context) => {
 		const body = c.req.valid("json");
 		const res = await repositoriesService.createRepository(body.name, body.config, body.compressionMode);
 
 		return c.json({ message: "Repository created", repository: res.repository }, 201);
 	})
-	.get("/rclone-remotes", listRcloneRemotesDto, async (c) => {
+	.get("/rclone-remotes", listRcloneRemotesDto, async (c: Context) => {
 		const remoteNames = await listRcloneRemotes();
 
 		const remotes = await Promise.all(
-			remoteNames.map(async (name) => {
+			remoteNames.map(async (name: string) => {
 				const info = await getRcloneRemoteInfo(name);
 				return {
 					name,
@@ -59,25 +59,25 @@ export const repositoriesController = new Hono()
 
 		return c.json(remotes);
 	})
-	.get("/:name", getRepositoryDto, async (c) => {
+	.get("/:name", getRepositoryDto, async (c: Context) => {
 		const { name } = c.req.param();
 		const res = await repositoriesService.getRepository(name);
 
 		return c.json<GetRepositoryDto>(res.repository, 200);
 	})
-	.delete("/:name", deleteRepositoryDto, async (c) => {
+	.delete("/:name", deleteRepositoryDto, async (c: Context) => {
 		const { name } = c.req.param();
 		await repositoriesService.deleteRepository(name);
 
 		return c.json<DeleteRepositoryDto>({ message: "Repository deleted" }, 200);
 	})
-	.get("/:name/snapshots", listSnapshotsDto, validator("query", listSnapshotsFilters), async (c) => {
+	.get("/:name/snapshots", listSnapshotsDto, validator("query", listSnapshotsFilters), async (c: Context) => {
 		const { name } = c.req.param();
 		const { backupId } = c.req.valid("query");
 
 		const res = await repositoriesService.listSnapshots(name, backupId);
 
-		const snapshots = res.map((snapshot) => {
+		const snapshots = res.map((snapshot: any) => {
 			const { summary } = snapshot;
 
 			let duration = 0;
@@ -98,7 +98,7 @@ export const repositoriesController = new Hono()
 
 		return c.json<ListSnapshotsDto>(snapshots, 200);
 	})
-	.get("/:name/snapshots/:snapshotId", getSnapshotDetailsDto, async (c) => {
+	.get("/:name/snapshots/:snapshotId", getSnapshotDetailsDto, async (c: Context) => {
 		const { name, snapshotId } = c.req.param();
 		const snapshot = await repositoriesService.getSnapshotDetails(name, snapshotId);
 
@@ -124,7 +124,7 @@ export const repositoriesController = new Hono()
 		"/:name/snapshots/:snapshotId/files",
 		listSnapshotFilesDto,
 		validator("query", listSnapshotFilesQuery),
-		async (c) => {
+		async (c: Context) => {
 			const { name, snapshotId } = c.req.param();
 			const { path } = c.req.valid("query");
 
@@ -136,7 +136,7 @@ export const repositoriesController = new Hono()
 			return c.json<ListSnapshotFilesDto>(result, 200);
 		},
 	)
-	.post("/:name/restore", restoreSnapshotDto, validator("json", restoreSnapshotBody), async (c) => {
+	.post("/:name/restore", restoreSnapshotDto, validator("json", restoreSnapshotBody), async (c: Context) => {
 		const { name } = c.req.param();
 		const { snapshotId, ...options } = c.req.valid("json");
 
@@ -144,21 +144,21 @@ export const repositoriesController = new Hono()
 
 		return c.json<RestoreSnapshotDto>(result, 200);
 	})
-	.post("/:name/doctor", doctorRepositoryDto, async (c) => {
+	.post("/:name/doctor", doctorRepositoryDto, async (c: Context) => {
 		const { name } = c.req.param();
 
 		const result = await repositoriesService.doctorRepository(name);
 
 		return c.json<DoctorRepositoryDto>(result, 200);
 	})
-	.delete("/:name/snapshots/:snapshotId", deleteSnapshotDto, async (c) => {
+	.delete("/:name/snapshots/:snapshotId", deleteSnapshotDto, async (c: Context) => {
 		const { name, snapshotId } = c.req.param();
 
 		await repositoriesService.deleteSnapshot(name, snapshotId);
 
 		return c.json<DeleteSnapshotDto>({ message: "Snapshot deleted" }, 200);
 	})
-	.patch("/:name", updateRepositoryDto, validator("json", updateRepositoryBody), async (c) => {
+	.patch("/:name", updateRepositoryDto, validator("json", updateRepositoryBody), async (c: Context) => {
 		const { name } = c.req.param();
 		const body = c.req.valid("json");
 

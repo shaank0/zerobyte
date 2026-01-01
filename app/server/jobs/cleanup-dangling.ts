@@ -16,14 +16,14 @@ export class CleanupDanglingMountsJob extends Job {
 
 		for (const mount of allSystemMounts) {
 			if (mount.mountPoint.includes("zerobyte") && mount.mountPoint.endsWith("_data")) {
-				const matchingVolume = allVolumes.find((v) => getVolumePath(v) === mount.mountPoint);
+				const matchingVolume = allVolumes.find((v: { id: number }) => getVolumePath(v) === mount.mountPoint);
 				if (!matchingVolume) {
 					logger.info(`Found dangling mount at ${mount.mountPoint}, attempting to unmount...`);
-					await executeUnmount(mount.mountPoint).catch((err) => {
+					await executeUnmount(mount.mountPoint).catch((err: unknown) => {
 						logger.warn(`Failed to unmount dangling mount ${mount.mountPoint}: ${toMessage(err)}`);
 					});
 
-					await fs.rmdir(path.dirname(mount.mountPoint)).catch((err) => {
+					await fs.rmdir(path.dirname(mount.mountPoint)).catch((err: unknown) => {
 						logger.warn(
 							`Failed to remove dangling mount directory ${path.dirname(mount.mountPoint)}: ${toMessage(err)}`,
 						);
@@ -36,11 +36,11 @@ export class CleanupDanglingMountsJob extends Job {
 
 		for (const dir of allZerobyteDirs) {
 			const volumePath = `${VOLUME_MOUNT_BASE}/${dir}/_data`;
-			const matchingVolume = allVolumes.find((v) => getVolumePath(v) === volumePath);
+			const matchingVolume = allVolumes.find((v: { id: number }) => getVolumePath(v) === volumePath);
 			if (!matchingVolume) {
 				const fullPath = path.join(VOLUME_MOUNT_BASE, dir);
 				logger.info(`Found dangling mount directory at ${fullPath}, attempting to remove...`);
-				await fs.rmdir(fullPath, { recursive: true }).catch((err) => {
+				await fs.rmdir(fullPath, { recursive: true }).catch((err: unknown) => {
 					logger.warn(`Failed to remove dangling mount directory ${fullPath}: ${toMessage(err)}`);
 				});
 			}

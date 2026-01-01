@@ -3,10 +3,10 @@ import { sanitizeSensitiveData } from "./sanitize";
 
 const { printf, combine, colorize } = format;
 
-const printConsole = printf((info) => `${info.level} > ${info.message}`);
+const printConsole = printf((info: { level: string; message: string }) => `${info.level} > ${info.message}`);
 const consoleFormat = combine(colorize(), printConsole);
 
-const getDefaultLevel = () => {
+const getDefaultLevel = (): string => {
 	const isProd = process.env.NODE_ENV === "production";
 	return isProd ? "info" : "debug";
 };
@@ -17,8 +17,8 @@ const winstonLogger = createLogger({
 	transports: [new transports.Console({ level: process.env.LOG_LEVEL || getDefaultLevel(), format: consoleFormat })],
 });
 
-const log = (level: "info" | "warn" | "error" | "debug", messages: unknown[]) => {
-	const stringMessages = messages.flatMap((m) => {
+const log = (level: "info" | "warn" | "error" | "debug", messages: unknown[]): void => {
+	const stringMessages = messages.flatMap((m: unknown) => {
 		if (m instanceof Error) {
 			return [sanitizeSensitiveData(m.message), m.stack ? sanitizeSensitiveData(m.stack) : undefined].filter(Boolean);
 		}

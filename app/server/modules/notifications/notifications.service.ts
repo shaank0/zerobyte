@@ -265,7 +265,7 @@ const updateScheduleNotifications = async (
 
 	if (assignments.length > 0) {
 		await db.insert(backupScheduleNotificationsTable).values(
-			assignments.map((assignment) => ({
+			assignments.map((assignment: typeof assignments[number]) => ({
 				scheduleId,
 				...assignment,
 			})),
@@ -297,7 +297,7 @@ const sendBackupNotification = async (
 			},
 		});
 
-		const relevantAssignments = assignments.filter((assignment) => {
+		const relevantAssignments = assignments.filter((assignment: typeof assignments[number]) => {
 			if (!assignment.destination.enabled) return false;
 
 			switch (event) {
@@ -341,13 +341,13 @@ const sendBackupNotification = async (
 						`Failed to send notification to ${assignment.destination.name} for backup ${scheduleId}: ${result.error}`,
 					);
 				}
-			} catch (error) {
+			} catch (error: unknown) {
 				logger.error(
 					`Error sending notification to ${assignment.destination.name} for backup ${scheduleId}: ${toMessage(error)}`,
 				);
 			}
 		}
-	} catch (error) {
+	} catch (error: unknown) {
 		logger.error(`Error processing backup notifications for schedule ${scheduleId}: ${toMessage(error)}`);
 	}
 };

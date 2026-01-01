@@ -1,9 +1,10 @@
+import type { Context } from "hono";
 import { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
 import { logger } from "../../utils/logger";
 import { serverEvents } from "../../core/events";
 
-export const eventsController = new Hono().get("/", (c) => {
+export const eventsController = new Hono().get("/", (c: Context) => {
 	logger.info("Client connected to SSE endpoint");
 
 	return streamSSE(c, async (stream) => {

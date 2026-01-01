@@ -48,7 +48,7 @@ async function detectRclone(): Promise<boolean> {
 
 		logger.info("rclone capability: enabled");
 		return true;
-	} catch (_) {
+	} catch (_: unknown) {
 		logger.warn("rclone capability: disabled. " + "To enable: mount /root/.config/rclone in docker-compose.yml");
 		return false;
 	}
@@ -58,7 +58,7 @@ async function detectSysAdmin(): Promise<boolean> {
 	try {
 		const procStatus = await fs.readFile("/proc/self/status", "utf-8");
 
-		const capEffLine = procStatus.split("\n").find((line) => line.startsWith("CapEff:"));
+		const capEffLine = procStatus.split("\n").find((line: string) => line.startsWith("CapEff:"));
 
 		if (!capEffLine) {
 			logger.warn("sysAdmin capability: disabled. Could not read CapEff from /proc/self/status");
@@ -83,7 +83,7 @@ async function detectSysAdmin(): Promise<boolean> {
 
 		logger.warn("sysAdmin capability: disabled. " + "To enable: add 'cap_add: SYS_ADMIN' in docker-compose.yml");
 		return false;
-	} catch (_error) {
+	} catch (_error: unknown) {
 		logger.warn("sysAdmin capability: disabled. " + "To enable: add 'cap_add: SYS_ADMIN' in docker-compose.yml");
 		return false;
 	}

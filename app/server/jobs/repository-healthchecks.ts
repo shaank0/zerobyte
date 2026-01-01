@@ -16,7 +16,7 @@ export class RepositoryHealthCheckJob extends Job {
 		for (const repository of repositories) {
 			try {
 				await repositoriesService.checkHealth(repository.id);
-			} catch (error) {
+			} catch (error: unknown) {
 				logger.error(`Health check failed for repository ${repository.name}:`, error);
 			}
 		}

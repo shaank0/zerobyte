@@ -17,9 +17,9 @@ export async function listRcloneRemotes(): Promise<string[]> {
 	const remotes = result.stdout
 		.toString()
 		.split("\n")
-		.map((line) => line.trim())
-		.filter((line) => line.endsWith(":"))
-		.map((line) => line.slice(0, -1)); // Remove trailing ":"
+		.map((line: string) => line.trim())
+		.filter((line: string) => line.endsWith(":"))
+		.map((line: string) => line.slice(0, -1)); // Remove trailing ":"
 
 	return remotes;
 }
@@ -44,8 +44,8 @@ export async function getRcloneRemoteInfo(
 		const output = result.stdout.toString();
 		const lines = output
 			.split("\n")
-			.map((l) => l.trim())
-			.filter((l) => l);
+			.map((l: string) => l.trim())
+			.filter((l: string) => l);
 
 		const config: Record<string, string> = {};
 		let type = "unknown";
@@ -69,7 +69,7 @@ export async function getRcloneRemoteInfo(
 		}
 
 		return { type, config };
-	} catch (error) {
+	} catch (error: unknown) {
 		logger.error(`Error getting remote info for ${remote}: ${error}`);
 		return null;
 	}

@@ -11,7 +11,7 @@ export const sanitizeSensitiveData = (text: string): string => {
 
 	sanitized = sanitized.replace(/\/\/([^:@\s]+):([^@\s]+)@/g, "//$1:***@");
 
-	sanitized = sanitized.replace(/(\S+)\s+(\S+)\s+(\S+)/g, (match, url, user, _pass) => {
+	sanitized = sanitized.replace(/(\S+)\s+(\S+)\s+(\S+)/g, (match: string, url: string, user: string, _pass: string) => {
 		if (url.startsWith("http://") || url.startsWith("https://")) {
 			return `${url} ${user} ***`;
 		}

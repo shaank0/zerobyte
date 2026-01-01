@@ -1,6 +1,6 @@
 import { validator } from "hono-openapi";
 import { rateLimiter } from "hono-rate-limiter";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import {
 	changePasswordBodySchema,
@@ -34,14 +34,14 @@ const COOKIE_OPTIONS = {
 const authRateLimiter = rateLimiter({
 	windowMs: 15 * 60 * 1000,
 	limit: 20,
-	keyGenerator: (c) => c.req.header("x-forwarded-for") ?? "",
+	keyGenerator: (c: Context) => c.req.header("x-forwarded-for") ?? "",
 	skip: () => {
 		return config.__prod__ === false;
 	},
 });
 
 export const authController = new Hono()
-	.post("/register", authRateLimiter, registerDto, validator("json", registerBodySchema), async (c) => {
+	.post("/register", authRateLimiter, registerDto, validator("json", registerBodySchema), async (c: Context) => {
 		const body = c.req.valid("json");
 
 		try {
@@ -64,11 +64,11 @@ export const authController = new Hono()
 				},
 				201,
 			);
-		} catch (error) {
+		} catch (error: unknown) {
 			return c.json<RegisterDto>({ success: false, message: toMessage(error) }, 400);
 		}
 	})
-	.post("/login", authRateLimiter, loginDto, validator("json", loginBodySchema), async (c) => {
+	.post("/login", authRateLimiter, loginDto, validator("json", loginBodySchema), async (c: Context) => {
 		const body = c.req.valid("json");
 
 		try {
@@ -88,11 +88,11 @@ export const authController = new Hono()
 					hasDownloadedResticPassword: user.hasDownloadedResticPassword,
 				},
 			});
-		} catch (error) {
+		} catch (error: unknown) {
 			return c.json<LoginDto>({ success: false, message: toMessage(error) }, 401);
 		}
 	})
-	.post("/logout", authRateLimiter, logoutDto, async (c) => {
+	.post("/logout", authRateLimiter, logoutDto, async (c: Context) => {
 		const sessionId = getCookie(c, COOKIE_NAME);
 
 		if (sessionId) {
@@ -102,7 +102,7 @@ export const authController = new Hono()
 
 		return c.json<LogoutDto>({ success: true });
 	})
-	.get("/me", getMeDto, async (c) => {
+	.get("/me", getMeDto, async (c: Context) => {
 		const sessionId = getCookie(c, COOKIE_NAME);
 
 		if (!sessionId) {
@@ -122,7 +122,7 @@ export const authController = new Hono()
 			message: "Authenticated",
 		});
 	})
-	.get("/status", getStatusDto, async (c) => {
+	.get("/status", getStatusDto, async (c: Context) => {
 		const hasUsers = await authService.hasUsers();
 		return c.json<GetStatusDto>({ hasUsers });
 	})
@@ -131,7 +131,7 @@ export const authController = new Hono()
 		authRateLimiter,
 		changePasswordDto,
 		validator("json", changePasswordBodySchema),
-		async (c) => {
+		async (c: Context) => {
 			const sessionId = getCookie(c, COOKIE_NAME);
 
 			if (!sessionId) {
@@ -150,7 +150,7 @@ export const authController = new Hono()
 			try {
 				await authService.changePassword(session.user.id, body.currentPassword, body.newPassword);
 				return c.json<ChangePasswordDto>({ success: true, message: "Password changed successfully" });
-			} catch (error) {
+			} catch (error: unknown) {
 				return c.json<ChangePasswordDto>({ success: false, message: toMessage(error) }, 400);
 			}
 		},

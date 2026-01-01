@@ -18,7 +18,7 @@ const ensureLatestConfigurationSchema = async () => {
 	const volumes = await db.query.volumesTable.findMany({});
 
 	for (const volume of volumes) {
-		await volumeService.updateVolume(volume.name, volume).catch((err) => {
+		await volumeService.updateVolume(volume.name, volume).catch((err: unknown) => {
 			logger.error(`Failed to update volume ${volume.name}: ${err}`);
 		});
 	}
@@ -26,7 +26,7 @@ const ensureLatestConfigurationSchema = async () => {
 	const repositories = await db.query.repositoriesTable.findMany({});
 
 	for (const repo of repositories) {
-		await repositoriesService.updateRepository(repo.name, {}).catch((err) => {
+		await repositoriesService.updateRepository(repo.name, {}).catch((err: unknown) => {
 			logger.error(`Failed to update repository ${repo.name}: ${err}`);
 		});
 	}
@@ -34,7 +34,7 @@ const ensureLatestConfigurationSchema = async () => {
 	const notifications = await db.query.notificationDestinationsTable.findMany({});
 
 	for (const notification of notifications) {
-		await notificationsService.updateDestination(notification.id, notification).catch((err) => {
+		await notificationsService.updateDestination(notification.id, notification).catch((err: unknown) => {
 			logger.error(`Failed to update notification destination ${notification.id}: ${err}`);
 		});
 	}
@@ -44,7 +44,7 @@ export const startup = async () => {
 	await Scheduler.start();
 	await Scheduler.clear();
 
-	await restic.ensurePassfile().catch((err) => {
+	await restic.ensurePassfile().catch((err: unknown) => {
 		logger.error(`Error ensuring restic passfile exists: ${err.message}`);
 	});
 
@@ -58,7 +58,7 @@ export const startup = async () => {
 	});
 
 	for (const volume of volumes) {
-		await volumeService.mountVolume(volume.name).catch((err) => {
+		await volumeService.mountVolume(volume.name).catch((err: unknown) => {
 			logger.error(`Error auto-remounting volume ${volume.name} on startup: ${err.message}`);
 		});
 	}

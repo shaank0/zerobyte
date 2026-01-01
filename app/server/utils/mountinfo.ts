@@ -75,7 +75,7 @@ export async function getStatFs(mountPoint: string) {
 	const freeB = bavail * unit;
 
 	const MAX = BigInt(Number.MAX_SAFE_INTEGER);
-	const toNumber = (x: bigint) => (x > MAX ? Number.MAX_SAFE_INTEGER : Number(x));
+	const toNumber = (x: bigint): number => (x > MAX ? Number.MAX_SAFE_INTEGER : Number(x));
 
 	return {
 		total: toNumber(totalB),

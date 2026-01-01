@@ -32,7 +32,7 @@ export async function sendNotification(params: SendNotificationParams) {
 			success: false,
 			error: errorMessage,
 		};
-	} catch (error) {
+	} catch (error: unknown) {
 		const errorMessage = toMessage(error);
 		logger.error(`Error sending notification: ${errorMessage}`);
 		return {

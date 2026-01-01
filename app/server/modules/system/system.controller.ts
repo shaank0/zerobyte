@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { validator } from "hono-openapi";
 import {
 	downloadResticPasswordBodySchema,
@@ -14,7 +14,7 @@ import { usersTable } from "../../db/schema";
 import { eq } from "drizzle-orm";
 
 export const systemController = new Hono()
-	.get("/info", systemInfoDto, async (c) => {
+	.get("/info", systemInfoDto, async (c: Context) => {
 		const info = await systemService.getSystemInfo();
 
 		return c.json<SystemInfoDto>(info, 200);
@@ -24,7 +24,7 @@ export const systemController = new Hono()
 		downloadResticPasswordDto,
 		requireAuth,
 		validator("json", downloadResticPasswordBodySchema),
-		async (c) => {
+		async (c: Context) => {
 			const user = c.get("user");
 			const body = c.req.valid("json");
 
@@ -50,7 +50,7 @@ export const systemController = new Hono()
 				c.header("Content-Disposition", 'attachment; filename="restic.pass"');
 
 				return c.text(content);
-			} catch (_error) {
+			} catch (_error: unknown) {
 				return c.json({ message: "Failed to read Restic password file" }, 500);
 			}
 		},

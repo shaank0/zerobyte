@@ -20,7 +20,7 @@ export class MigrationError extends Error {
 	failedItems: Array<{ name: string; error: string }>;
 
 	constructor(version: string, failedItems: Array<{ name: string; error: string }>) {
-		const itemNames = failedItems.map((e) => e.name).join(", ");
+		const itemNames = failedItems.map((e: { name: string; error: string }) => e.name).join(", ");
 		super(`Migration ${version} failed for: ${itemNames}`);
 		this.version = version;
 		this.failedItems = failedItems;
@@ -74,7 +74,7 @@ const migrateVolumeFolders = async (): Promise<MigrationResult> => {
 				logger.info(`Migrating volume folder: ${oldPath} -> ${newPath}`);
 				await fs.rename(oldPath, newPath);
 				logger.info(`Successfully migrated volume folder for "${volume.name}"`);
-			} catch (error) {
+			} catch (error: unknown) {
 				const errorMessage = error instanceof Error ? error.message : String(error);
 				errors.push({ name: `volume:${volume.name}`, error: errorMessage });
 			}
@@ -134,7 +134,7 @@ const migrateRepositoryFolders = async (): Promise<MigrationResult> => {
 					.where(eq(repositoriesTable.id, repo.id));
 
 				logger.info(`Successfully migrated repository folder and config for "${repo.name}"`);
-			} catch (error) {
+			} catch (error: unknown) {
 				const errorMessage = error instanceof Error ? error.message : String(error);
 				errors.push({ name: `repository:${repo.name}`, error: errorMessage });
 			}
@@ -158,7 +158,7 @@ const migrateRepositoryFolders = async (): Promise<MigrationResult> => {
 						updatedAt: Date.now(),
 					})
 					.where(eq(repositoriesTable.id, repo.id));
-			} catch (error) {
+			} catch (error: unknown) {
 				const errorMessage = error instanceof Error ? error.message : String(error);
 				errors.push({ name: `repository:${repo.name}`, error: errorMessage });
 			}
@@ -178,7 +178,7 @@ const migrateRepositoryFolders = async (): Promise<MigrationResult> => {
 						updatedAt: Date.now(),
 					})
 					.where(eq(repositoriesTable.id, repo.id));
-			} catch (error) {
+			} catch (error: unknown) {
 				const errorMessage = error instanceof Error ? error.message : String(error);
 				errors.push({ name: `repository:${repo.name}`, error: errorMessage });
 			}

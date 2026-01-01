@@ -16,7 +16,7 @@ export async function copyToClipboard(textToCopy: string) {
 
 		try {
 			document.execCommand("copy");
-		} catch (error) {
+		} catch (error: unknown) {
 			console.error(error);
 		} finally {
 			textArea.remove();

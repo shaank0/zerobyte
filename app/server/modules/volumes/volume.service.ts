@@ -151,7 +151,7 @@ const getVolume = async (name: string) => {
 
 	let statfs: Partial<StatFs> = {};
 	if (volume.status === "mounted") {
-		statfs = await withTimeout(getStatFs(getVolumePath(volume)), 1000, "getStatFs").catch((error) => {
+		statfs = await withTimeout(getStatFs(getVolumePath(volume)), 1000, "getStatFs").catch((error: unknown) => {
 			logger.warn(`Failed to get statfs for volume ${name}: ${toMessage(error)}`);
 			return {};
 		});
@@ -313,7 +313,7 @@ const listFiles = async (name: string, subPath?: string) => {
 		const entries = await fs.readdir(normalizedPath, { withFileTypes: true });
 
 		const files = await Promise.all(
-			entries.map(async (entry) => {
+			entries.map(async (entry: typeof entries[number]) => {
 				const fullPath = path.join(normalizedPath, entry.name);
 				const relativePath = path.relative(volumePath, fullPath);
 
@@ -339,7 +339,7 @@ const listFiles = async (name: string, subPath?: string) => {
 		);
 
 		return {
-			files: files.sort((a, b) => {
+			files: files.sort((a: typeof files[number], b: typeof files[number]) => {
 				if (a.type !== b.type) {
 					return a.type === "directory" ? -1 : 1;
 				}
@@ -347,7 +347,7 @@ const listFiles = async (name: string, subPath?: string) => {
 			}),
 			path: subPath || "/",
 		};
-	} catch (error) {
+	} catch (error: unknown) {
 		throw new InternalServerError(`Failed to list files: ${toMessage(error)}`);
 	}
 };
@@ -360,8 +360,8 @@ const browseFilesystem = async (browsePath: string) => {
 
 		const directories = await Promise.all(
 			entries
-				.filter((entry) => entry.isDirectory())
-				.map(async (entry) => {
+				.filter((entry: typeof entries[number]) => entry.isDirectory())
+				.map(async (entry: typeof entries[number]) => {
 					const fullPath = path.join(normalizedPath, entry.name);
 
 					try {
@@ -386,10 +386,10 @@ const browseFilesystem = async (browsePath: string) => {
 		);
 
 		return {
-			directories: directories.sort((a, b) => a.name.localeCompare(b.name)),
+			directories: directories.sort((a: typeof directories[number], b: typeof directories[number]) => a.name.localeCompare(b.name)),
 			path: normalizedPath,
 		};
-	} catch (error) {
+	} catch (error: unknown) {
 		throw new InternalServerError(`Failed to browse filesystem: ${toMessage(error)}`);
 	}
 };

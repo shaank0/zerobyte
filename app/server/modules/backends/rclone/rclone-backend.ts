@@ -63,7 +63,7 @@ const mount = async (config: BackendConfig, path: string) => {
 
 	try {
 		return await withTimeout(run(), OPERATION_TIMEOUT, "Rclone mount");
-	} catch (error) {
+	} catch (error: unknown) {
 		const errorMsg = toMessage(error);
 
 		logger.error("Error mounting rclone volume", { error: errorMsg });
@@ -93,7 +93,7 @@ const unmount = async (path: string) => {
 
 	try {
 		return await withTimeout(run(), OPERATION_TIMEOUT, "Rclone unmount");
-	} catch (error) {
+	} catch (error: unknown) {
 		logger.error("Error unmounting rclone volume", { path, error: toMessage(error) });
 		return { status: BACKEND_STATUS.error, error: toMessage(error) };
 	}
@@ -123,7 +123,7 @@ const checkHealth = async (path: string) => {
 
 	try {
 		return await withTimeout(run(), OPERATION_TIMEOUT, "Rclone health check");
-	} catch (error) {
+	} catch (error: unknown) {
 		const message = toMessage(error);
 		if (message !== "Volume is not mounted") {
 			logger.error("Rclone volume health check failed:", message);

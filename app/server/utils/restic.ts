@@ -99,7 +99,7 @@ const buildRepoUrl = (config: RepositoryConfig): string => {
 	}
 };
 
-const buildEnv = async (config: RepositoryConfig) => {
+const buildEnv = async (config: RepositoryConfig): Promise<Record<string, string>> => {
 	const env: Record<string, string> = {
 		RESTIC_CACHE_DIR: "/var/lib/zerobyte/restic/cache",
 		PATH: process.env.PATH || "/usr/local/bin:/usr/bin:/bin",
@@ -266,7 +266,7 @@ const backup = async (
 		const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "zerobyte-restic-include-"));
 		includeFile = path.join(tmp, `include.txt`);
 
-		const includePaths = options.include.map((p) => path.join(source, p));
+		const includePaths = options.include.map((p: string) => path.join(source, p));
 
 		await fs.writeFile(includeFile, includePaths.join("\n"), "utf-8");
 
@@ -305,7 +305,7 @@ const backup = async (
 				if (!(progress instanceof type.errors)) {
 					options.onProgress(progress);
 				}
-			} catch (_) {
+			} catch (_: unknown) {
 				// Ignore JSON parse errors for non-JSON lines
 			}
 		}
@@ -319,7 +319,7 @@ const backup = async (
 		args,
 		env,
 		signal: options?.signal,
-		onStdout: (data) => {
+		onStdout: (data: string) => {
 			stdout = data;
 			logData(data);
 
@@ -349,7 +349,7 @@ const backup = async (
 	try {
 		const resSummary = JSON.parse(lastLine ?? "{}");
 		summaryLine = resSummary;
-	} catch (_) {
+	} catch (_: unknown) {
 		logger.warn("Failed to parse restic backup output JSON summary.", lastLine);
 		summaryLine = "{}";
 	}

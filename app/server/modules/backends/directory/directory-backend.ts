@@ -20,7 +20,7 @@ const mount = async (config: BackendConfig, _volumePath: string) => {
 		}
 
 		return { status: BACKEND_STATUS.mounted };
-	} catch (error) {
+	} catch (error: unknown) {
 		logger.error("Failed to mount directory volume:", error);
 		return { status: BACKEND_STATUS.error, error: toMessage(error) };
 	}
@@ -40,7 +40,7 @@ const checkHealth = async (config: BackendConfig) => {
 		await fs.access(config.path);
 
 		return { status: BACKEND_STATUS.mounted };
-	} catch (error) {
+	} catch (error: unknown) {
 		logger.error("Directory health check failed:", error);
 		return { status: BACKEND_STATUS.error, error: toMessage(error) };
 	}

@@ -10,7 +10,7 @@ const envSchema = type({
 	serverIp: s.SERVER_IP,
 }));
 
-const parseConfig = (env: unknown) => {
+const parseConfig = (env: unknown): { __prod__: boolean; environment: string; serverIp: string } => {
 	const result = envSchema(env);
 
 	if (result instanceof type.errors) {

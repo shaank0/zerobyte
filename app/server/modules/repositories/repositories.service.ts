@@ -101,7 +101,7 @@ const createRepository = async (name: string, config: RepositoryConfig, compress
 		const result = await restic
 			.snapshots(encryptedConfig)
 			.then(() => ({ error: null }))
-			.catch((error) => ({ error }));
+			.catch((error: unknown) => ({ error }));
 
 		error = result.error;
 	} else {
@@ -264,7 +264,7 @@ const getSnapshotDetails = async (name: string, snapshotId: string) => {
 	const releaseLock = await repoMutex.acquireShared(repository.id, `snapshot_details:${snapshotId}`);
 	try {
 		const snapshots = await restic.snapshots(repository.config);
-		const snapshot = snapshots.find((snap) => snap.id === snapshotId || snap.short_id === snapshotId);
+		const snapshot = snapshots.find((snap: typeof snapshots[number]) => snap.id === snapshotId || snap.short_id === snapshotId);
 
 		if (!snapshot) {
 			throw new NotFoundError("Snapshot not found");
@@ -317,7 +317,7 @@ const doctorRepository = async (name: string) => {
 
 	const unlockResult = await restic.unlock(repository.config).then(
 		(result) => ({ success: true, message: result.message, error: null }),
-		(error) => ({ success: false, message: null, error: toMessage(error) }),
+		(error: unknown) => ({ success: false, message: null, error: toMessage(error) }),
 	);
 
 	steps.push({
@@ -331,7 +331,7 @@ const doctorRepository = async (name: string) => {
 	try {
 		const checkResult = await restic.check(repository.config, { readData: false }).then(
 			(result) => result,
-			(error) => ({ success: false, output: null, error: toMessage(error), hasErrors: true }),
+			(error: unknown) => ({ success: false, output: null, error: toMessage(error), hasErrors: true }),
 		);
 
 		steps.push({
@@ -344,7 +344,7 @@ const doctorRepository = async (name: string) => {
 		if (checkResult.hasErrors) {
 			const repairResult = await restic.repairIndex(repository.config).then(
 				(result) => ({ success: true, output: result.output, error: null }),
-				(error) => ({ success: false, output: null, error: toMessage(error) }),
+				(error: unknown) => ({ success: false, output: null, error: toMessage(error) }),
 			);
 
 			steps.push({
@@ -356,7 +356,7 @@ const doctorRepository = async (name: string) => {
 
 			const recheckResult = await restic.check(repository.config, { readData: false }).then(
 				(result) => result,
-				(error) => ({ success: false, output: null, error: toMessage(error), hasErrors: true }),
+				(error: unknown) => ({ success: false, output: null, error: toMessage(error), hasErrors: true }),
 			);
 
 			steps.push({
@@ -366,7 +366,7 @@ const doctorRepository = async (name: string) => {
 				error: recheckResult.error,
 			});
 		}
-	} catch (error) {
+	} catch (error: unknown) {
 		steps.push({
 			step: "unexpected_error",
 			success: false,
@@ -377,8 +377,8 @@ const doctorRepository = async (name: string) => {
 		releaseLock();
 	}
 
-	const doctorSucceeded = steps.every((step) => step.success);
-	const doctorError = steps.find((step) => step.error)?.error ?? null;
+	const doctorSucceeded = steps.every((step: typeof steps[number]) => step.success);
+	const doctorError = steps.find((step: typeof steps[number]) => step.error)?.error ?? null;
 
 	await db
 		.update(repositoriesTable)

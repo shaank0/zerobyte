@@ -67,7 +67,7 @@ const resolveFileSecret = async (ref: string): Promise<string> => {
 	try {
 		const content = await fs.readFile(resolvedPath, "utf-8");
 		return content.trimEnd();
-	} catch (error) {
+	} catch (error: unknown) {
 		if (isNodeJSErrnoException(error)) {
 			if (error.code === "ENOENT") {
 				throw new Error(`Secret file not found: ${resolvedPath}`);

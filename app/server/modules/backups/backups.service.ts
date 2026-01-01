@@ -24,7 +24,7 @@ const calculateNextRun = (cronExpression: string): number => {
 		});
 
 		return interval.next().getTime();
-	} catch (error) {
+	} catch (error: unknown) {
 		logger.error(`Failed to parse cron expression "${cronExpression}": ${error}`);
 		const fallback = new Date();
 		fallback.setMinutes(fallback.getMinutes() + 1);
@@ -224,7 +224,7 @@ const executeBackup = async (scheduleId: number, manual = false) => {
 			volumeName: volume.name,
 			repositoryName: repository.name,
 		})
-		.catch((error) => {
+		.catch((error: unknown) => {
 			logger.error(`Failed to send backup start notification: ${toMessage(error)}`);
 		});
 
@@ -290,12 +290,12 @@ const executeBackup = async (scheduleId: number, manual = false) => {
 		}
 
 		if (schedule.retentionPolicy) {
-			void runForget(schedule.id).catch((error) => {
+			void runForget(schedule.id).catch((error: unknown) => {
 				logger.error(`Failed to run retention policy for schedule ${scheduleId}: ${toMessage(error)}`);
 			});
 		}
 
-		void copyToMirrors(scheduleId, repository, schedule.retentionPolicy).catch((error) => {
+		void copyToMirrors(scheduleId, repository, schedule.retentionPolicy).catch((error: unknown) => {
 			logger.error(`Background mirror copy failed for schedule ${scheduleId}: ${toMessage(error)}`);
 		});
 
@@ -331,10 +331,10 @@ const executeBackup = async (scheduleId: number, manual = false) => {
 				volumeName: volume.name,
 				repositoryName: repository.name,
 			})
-			.catch((error) => {
+			.catch((error: unknown) => {
 				logger.error(`Failed to send backup success notification: ${toMessage(error)}`);
 			});
-	} catch (error) {
+	} catch (error: unknown) {
 		logger.error(`Backup failed for volume ${volume.name} to repository ${repository.name}: ${toMessage(error)}`);
 
 		await db
@@ -360,7 +360,7 @@ const executeBackup = async (scheduleId: number, manual = false) => {
 				repositoryName: repository.name,
 				error: toMessage(error),
 			})
-			.catch((notifError) => {
+			.catch((notifError: unknown) => {
 				logger.error(`Failed to send backup failure notification: ${toMessage(notifError)}`);
 			});
 
@@ -510,7 +510,7 @@ const updateMirrors = async (scheduleId: number, data: UpdateScheduleMirrorsBody
 	});
 
 	const existingMirrorsMap = new Map(
-		existingMirrors.map((m) => [
+		existingMirrors.map((m: typeof existingMirrors[number]) => [
 			m.repositoryId,
 			{ lastCopyAt: m.lastCopyAt, lastCopyStatus: m.lastCopyStatus, lastCopyError: m.lastCopyError },
 		]),
@@ -520,7 +520,7 @@ const updateMirrors = async (scheduleId: number, data: UpdateScheduleMirrorsBody
 
 	if (data.mirrors.length > 0) {
 		await db.insert(backupScheduleMirrorsTable).values(
-			data.mirrors.map((mirror) => {
+			data.mirrors.map((mirror: typeof data.mirrors[number]) => {
 				const existing = existingMirrorsMap.get(mirror.repositoryId);
 				return {
 					scheduleId,
@@ -547,7 +547,7 @@ const copyToMirrors = async (
 		with: { repository: true },
 	});
 
-	const enabledMirrors = mirrors.filter((m) => m.enabled);
+	const enabledMirrors = mirrors.filter((m: typeof mirrors[number]) => m.enabled);
 
 	if (enabledMirrors.length === 0) {
 		return;
@@ -578,7 +578,7 @@ const copyToMirrors = async (
 			}
 
 			if (retentionPolicy) {
-				void runForget(scheduleId, mirror.repository.id).catch((error) => {
+				void runForget(scheduleId, mirror.repository.id).catch((error: unknown) => {
 					logger.error(
 						`Failed to run retention policy for mirror repository ${mirror.repository.name}: ${toMessage(error)}`,
 					);
@@ -598,7 +598,7 @@ const copyToMirrors = async (
 				repositoryName: mirror.repository.name,
 				status: "success",
 			});
-		} catch (error) {
+		} catch (error: unknown) {
 			const errorMessage = toMessage(error);
 			logger.error(`[Background] Failed to copy to mirror repository ${mirror.repository.name}: ${errorMessage}`);
 
@@ -629,10 +629,10 @@ const getMirrorCompatibility = async (scheduleId: number) => {
 	}
 
 	const allRepositories = await db.query.repositoriesTable.findMany();
-	const repos = allRepositories.filter((repo) => repo.id !== schedule.repositoryId);
+	const repos = allRepositories.filter((repo: typeof allRepositories[number]) => repo.id !== schedule.repositoryId);
 
 	const compatibility = await Promise.all(
-		repos.map((repo) => checkMirrorCompatibility(schedule.repository.config, repo.config, repo.id)),
+		repos.map((repo: typeof repos[number]) => checkMirrorCompatibility(schedule.repository.config, repo.config, repo.id)),
 	);
 
 	return compatibility;
@@ -647,7 +647,7 @@ const reorderSchedules = async (scheduleIds: number[]) => {
 	const existingSchedules = await db.query.backupSchedulesTable.findMany({
 		columns: { id: true },
 	});
-	const existingIds = new Set(existingSchedules.map((s) => s.id));
+	const existingIds = new Set(existingSchedules.map((s: typeof existingSchedules[number]) => s.id));
 
 	for (const id of scheduleIds) {
 		if (!existingIds.has(id)) {
@@ -658,7 +658,7 @@ const reorderSchedules = async (scheduleIds: number[]) => {
 	await db.transaction(async (tx) => {
 		const now = Date.now();
 		await Promise.all(
-			scheduleIds.map((scheduleId, index) =>
+			scheduleIds.map((scheduleId: number, index: number) =>
 				tx
 					.update(backupSchedulesTable)
 					.set({ sortOrder: index, updatedAt: now })

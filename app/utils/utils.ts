@@ -18,7 +18,7 @@ export const getCronExpression = (frequency: string, dailyTime?: string, weeklyD
 	return `${minutes} ${hours} * * ${weeklyDay ?? "0"}`;
 };
 
-export const formatDuration = (seconds: number) => {
+export const formatDuration = (seconds: number): string => {
 	const duration = intervalToDuration({ start: 0, end: seconds * 1000 });
 	const parts: string[] = [];
 

@@ -34,7 +34,7 @@ const mount = async (config: BackendConfig, path: string) => {
 	}
 
 	const run = async () => {
-		await fs.mkdir(path, { recursive: true }).catch((err) => {
+		await fs.mkdir(path, { recursive: true }).catch((err: unknown) => {
 			logger.warn(`Failed to create directory ${path}: ${err.message}`);
 		});
 
@@ -65,7 +65,7 @@ const mount = async (config: BackendConfig, path: string) => {
 
 	try {
 		return await withTimeout(run(), OPERATION_TIMEOUT, "WebDAV mount");
-	} catch (error) {
+	} catch (error: unknown) {
 		const errorMsg = toMessage(error);
 
 		if (errorMsg.includes("already mounted")) {
@@ -118,7 +118,7 @@ const unmount = async (path: string) => {
 
 	try {
 		return await withTimeout(run(), OPERATION_TIMEOUT, "WebDAV unmount");
-	} catch (error) {
+	} catch (error: unknown) {
 		logger.error("Error unmounting WebDAV volume", { path, error: toMessage(error) });
 		return { status: BACKEND_STATUS.error, error: toMessage(error) };
 	}
@@ -148,7 +148,7 @@ const checkHealth = async (path: string) => {
 
 	try {
 		return await withTimeout(run(), OPERATION_TIMEOUT, "WebDAV health check");
-	} catch (error) {
+	} catch (error: unknown) {
 		const message = toMessage(error);
 		if (message !== "Volume is not mounted") {
 			logger.error("WebDAV volume health check failed:", message);
